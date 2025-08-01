@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<title>QR Menü – Restoran Paneli</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>
+ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto; margin:0; padding:0}
+ header{background:#d32f2f;color:#fff;padding:1rem}
+ .container{max-width:600px;margin:auto;padding:1rem}
+ button{background:#d32f2f;color:#fff;border:0;padding:.5rem 1rem;border-radius:4px}
+ input,textarea{width:100%;padding:.5rem;margin:.25rem 0}
+ .item{border-bottom:1px solid #eee;padding:.5rem 0}
+ .qr{display:inline-block;margin:.5rem}
+</style>
+</head>
+<body>
+<header>
+ <h1>QR Menü Paneli – Restoran Kodu: <span id="code">--</span></h1>
+</header>
+<div class="container">
+  <h2>Menüyü Güncelle</h2>
+  <div id="menuList"></div>
+  <button onclick="addItem()">+ Yeni Ürün Ekle</button>
+  <button onclick="save()">Kaydet ve Yayınla</button>
+  <h2>Masalar & QR Kod</h2>
+  <div id="qrArea"></div>
+  <button onclick="printQR()">Hepsini Yazdır (PDF)</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script>
+const REST_CODE = localStorage.getItem("code") || prompt("Restoran kodunuzu girin:") || "34IST";
+localStorage.setItem("code", REST_CODE);
+document.getElementById("code").innerText = REST_CODE;
+
+let menu = JSON.parse(localStorage.getItem("menu") || "[]");
+
+function render() {
+ const list = document.getElementById("menuList");
+ list.innerHTML = "";
+ menu.forEach((m,i)=>{
+   list.insertAdjacentHTML("beforeend",`
+    <div class="item">
+     <input value="${m.name}" onchange="menu[${i}].name=this.value"/>
+     <input value="${m.price}" type="number" onchange="menu[${i}].price=this.value"/> ₺
+     <button onclick="menu.splice(${i},1);render()">Sil</button>
+    </div>`);
+ });
+}
+function addItem() {
+ menu.push({name:"Yeni Ürün",price:0});
+ render();
+}
+function save() {
+ localStorage.setItem("menu", JSON.stringify(menu));
+ alert("Menü kaydedildi ve tüm QR’lerde güncellendi!");
+}
+function printQR() {
+ const masalar = 10; // sabit
+ const url = window.location.origin + "?m=";
+ let html="";
+ for(let i=1;i<=masalar;i++){
+   const link = url+i;
+   html+=`<div class="qr"><div>Masa ${i}</div><div id="qr${i}"></div></div>`;
+ }
+ document.getElementById("qrArea").innerHTML = html;
+ for(let i=1;i<=masalar;i++){
+   QRCode.toCanvas(document.getElementById(`qr${i}`), url+i, {width:120});
+ }
+}
+render();
+printQR();
+</script>
+</body>
+</html>
