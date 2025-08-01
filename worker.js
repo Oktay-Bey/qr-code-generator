@@ -1,0 +1,2 @@
+addEventListener("fetch", e => e.respondWith(handle(e.request)));
+async handle(req){ const url=new URL(req.url); if(url.pathname==="/get"){ const code=url.searchParams.get("c"); const kv = await QR_MENU.get(code, "json") || {menu:[]}; return new Response(JSON.stringify(kv), {headers:{"Content-Type":"application/json"}}); } if(url.pathname==="/save" && req.method==="POST"){ const body = await req.json(); await QR_MENU.put(body.code, JSON.stringify(body)); return new Response("OK"); } return new Response("QR Menü API", {status:404}); }
